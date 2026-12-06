@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+import { evaluateAttachment } from './lib/attachment-policy';
 import { mergeConversationSources, readLocalConversations, writeLocalConversations } from './lib/conversation-storage';
 import { ArrowUp, BookOpen, Brain, Check, ChevronDown, Clock3, FileText, GraduationCap, Languages, Menu, MessageSquare, Moon, MoreHorizontal, NotebookPen, Paperclip, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, X, LibraryBig, Calculator, Lightbulb, Trash2 } from 'lucide-react';
 
@@ -80,6 +81,17 @@ export default function App() {
   const visibleChats = useMemo(() => chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase()) || c.messages.some(m => m.text.toLowerCase().includes(query.toLowerCase()))).sort((a,b) => b.updatedAt-a.updatedAt), [chats,query]);
 
   function newChat() { setActiveId(null); setDraft(''); setFile(null); setMobileNav(false); }
+  function chooseAttachment(candidate: File | null) {
+    const decision = evaluateAttachment(candidate);
+    if (!decision.accepted) {
+      setFile(null);
+      if (fileRef.current) fileRef.current.value = '';
+      setNotice(decision.message);
+      return;
+    }
+    setFile(candidate);
+    setNotice('Attachment ready. It will remain on this device until you send the message.');
+  }
   async function send(value = draft) {
     if ((!value.trim() && !file) || isGenerating) return;
     const now = Date.now();
@@ -197,7 +209,7 @@ export default function App() {
         <div className="composer">
           {file && <div className="file-chip"><FileText size={15}/><span>{file.name}</span><small>{(file.size/1048576).toFixed(1)} MB</small><button onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
           <textarea ref={textRef} rows={1} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => {if(e.key === 'Enter' && !e.shiftKey){e.preventDefault();send();}}} placeholder="Message SomaGPT..." aria-label="Message SomaGPT"/>
-          <div className="composer-bottom"><div className="composer-left"><input ref={fileRef} type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx" onChange={e => setFile(e.target.files?.[0] || null)}/><button className="composer-action" onClick={() => fileRef.current?.click()}><Plus size={18}/><span>Attach</span></button><div className="tool-wrap"><button className="composer-action" onClick={() => setToolOpen(v => !v)}><Sparkles size={15}/><span>Tools</span><ChevronDown size={12}/></button>{toolOpen && <div className="tool-popover">{tools.map(({icon:Icon,label,prompt:p}) => <button key={label} onClick={() => {prompt(p);setToolOpen(false);}}><Icon size={15}/>{label}</button>)}</div>}</div></div><div className="composer-right"><span>Enter to send · Shift + Enter for new line</span><button className="send-btn" disabled={!draft.trim() && !file} onClick={() => send()} aria-label="Send message"><ArrowUp size={19}/></button></div></div>
+          <div className="composer-bottom"><div className="composer-left"><input ref={fileRef} type="file" hidden accept=".pdf,.txt,.csv,.docx" onChange={e => chooseAttachment(e.target.files?.[0] || null)}/><button className="composer-action" onClick={() => fileRef.current?.click()}><Plus size={18}/><span>Attach</span></button><div className="tool-wrap"><button className="composer-action" onClick={() => setToolOpen(v => !v)}><Sparkles size={15}/><span>Tools</span><ChevronDown size={12}/></button>{toolOpen && <div className="tool-popover">{tools.map(({icon:Icon,label,prompt:p}) => <button key={label} onClick={() => {prompt(p);setToolOpen(false);}}><Icon size={15}/>{label}</button>)}</div>}</div></div><div className="composer-right"><span>Enter to send · Shift + Enter for new line</span><button className="send-btn" disabled={!draft.trim() && !file} onClick={() => send()} aria-label="Send message"><ArrowUp size={19}/></button></div></div>
         </div>
         <p className="disclaimer">SomaGPT can make mistakes. Verify important information with your teacher and official learning materials.</p>
       </div>
