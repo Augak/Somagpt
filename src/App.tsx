@@ -90,12 +90,12 @@ export default function App() {
       return;
     }
     setFile(candidate);
-    setNotice('Attachment ready. It will remain on this device until you send the message.');
+    setNotice('File selected. SomaGPT does not upload or read its contents yet; only its name and basic details can be saved.');
   }
   async function send(value = draft) {
     if ((!value.trim() && !file) || isGenerating) return;
     const now = Date.now();
-    const content = [value.trim(), file ? 'Attached file: ' + file.name : ''].filter(Boolean).join('\\n');
+    const content = [value.trim(), file ? '[File selected; contents not uploaded or read: ' + file.name + ']' : ''].filter(Boolean).join('\\n');
     const message: Message = { id: makeId(), role: 'user', text: content, time: now };
     let conversationId = active?.id || null;
     const saveToAccount = Boolean(user && (!active || active.storage === 'cloud'));
