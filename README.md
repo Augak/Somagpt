@@ -3,9 +3,11 @@
 ## Quick facts
 
 - **Purpose:** East Africa-focused learning workspace for students and educators.
-- **Verified stack:** React 18, TypeScript, Vite, Supabase auth and conversation history, PWA manifest/service worker.
-- **Important status:** AI responses, document upload/OCR, and curriculum retrieval are not implemented yet.
-- **Visuals:** No genuine product screenshots were present in the checked public assets; none are fabricated here.# SomaGPT
+- **Verified stack:** React 18, TypeScript, Vite, Supabase authentication and conversation history, PWA manifest/service worker.
+- **Current limits:** AI responses, document upload/OCR and curriculum retrieval are not implemented.
+- **Screenshots:** None were present in the checked public assets; no synthetic screenshots are included.
+
+# SomaGPT
 
 SomaGPT is an East Africa-focused learning assistant for students and educators. The current application provides a mobile-first chat workspace and Supabase-backed account history; AI answer generation and document processing are not yet connected.
 
