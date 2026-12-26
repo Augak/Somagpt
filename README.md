@@ -78,7 +78,7 @@ For a static host such as Netlify:
 
 ## Not yet implemented
 
-- AI model responses and streaming.
+- AI model responses and streaming. See [docs/AI_BACKEND_SECURITY.md](docs/AI_BACKEND_SECURITY.md) for the server-side security, privacy and release requirements.
 - Secure server-side AI provider integration.
 - Actual file upload, OCR, PDF parsing and document-grounded answers.
 - Curriculum retrieval and verified past-paper library.
