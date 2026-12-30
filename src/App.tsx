@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+import AnalyticsWorkspace from './AnalyticsWorkspace';
 import { evaluateAttachment } from './lib/attachment-policy';
 import { mergeConversationSources, readLocalConversations, writeLocalConversations } from './lib/conversation-storage';
-import { ArrowUp, BookOpen, Brain, Check, ChevronDown, Clock3, FileText, GraduationCap, Languages, Menu, MessageSquare, Moon, MoreHorizontal, NotebookPen, Paperclip, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, X, LibraryBig, Calculator, Lightbulb, Trash2 } from 'lucide-react';
+import { ArrowUp, BarChart3, BookOpen, Brain, Check, ChevronDown, Clock3, FileText, GraduationCap, Languages, Menu, MessageSquare, Moon, MoreHorizontal, NotebookPen, Paperclip, Plus, Search, Settings2, ShieldCheck, Sparkles, Sun, X, LibraryBig, Calculator, Lightbulb, Trash2 } from 'lucide-react';
 
 type Message = { id: string; role: 'user' | 'assistant'; text: string; time: number };
 type Conversation = { id: string; title: string; messages: Message[]; updatedAt: number; storage?: 'local' | 'cloud' };
@@ -25,6 +26,7 @@ const makeId = () => Math.random().toString(36).slice(2, 10);
 export default function App() {
   const [chats, setChats] = useState<Conversation[]>(() => readLocalConversations(localStorage));
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<'learning' | 'analytics'>('learning');
   const [draft, setDraft] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [mobileNav, setMobileNav] = useState(false);
@@ -80,7 +82,7 @@ export default function App() {
   useEffect(() => { if (!notice) return; const t = window.setTimeout(() => setNotice(''), 3500); return () => window.clearTimeout(t); }, [notice]);
   const visibleChats = useMemo(() => chats.filter(c => c.title.toLowerCase().includes(query.toLowerCase()) || c.messages.some(m => m.text.toLowerCase().includes(query.toLowerCase()))).sort((a,b) => b.updatedAt-a.updatedAt), [chats,query]);
 
-  function newChat() { setActiveId(null); setDraft(''); setFile(null); setMobileNav(false); }
+  function newChat() { setActiveView('learning'); setActiveId(null); setDraft(''); setFile(null); setMobileNav(false); }
   function chooseAttachment(candidate: File | null) {
     const decision = evaluateAttachment(candidate);
     if (!decision.accepted) {
@@ -156,7 +158,7 @@ export default function App() {
     } catch (error: any) { setNotice(error?.message || 'Authentication failed.'); }
     finally { setAuthBusy(false); }
   }
-  function prompt(value: string) { setDraft(value); setMobileNav(false); window.setTimeout(() => textRef.current?.focus(), 0); }
+  function prompt(value: string) { setActiveView('learning'); setDraft(value); setMobileNav(false); window.setTimeout(() => textRef.current?.focus(), 0); }
   async function removeChat(id: string) {
     const target = chats.find(chat => chat.id === id);
     if (target?.storage === 'cloud' && user) {
@@ -170,7 +172,7 @@ export default function App() {
   return <div className={'app-shell' + (dark ? ' theme-dark' : '')}>
     <aside className={'sidebar' + (mobileNav ? ' sidebar-open' : '') + (collapsed ? ' sidebar-collapsed' : '')}>
       <div className="sidebar-head">
-        <button className="brand" onClick={newChat}><span className="brand-symbol"><i/></span><span className="brand-copy"><strong>SomaGPT</strong><small>Learn without limits</small></span></button>
+        <button className="brand" onClick={newChat}><span className="brand-symbol"><img src="/soma-mark.svg" alt="" aria-hidden="true"/></span><span className="brand-copy"><strong>SomaGPT</strong><small>Learn without limits</small></span></button>
         <button className="icon-btn collapse-btn" onClick={() => setCollapsed(v => !v)} aria-label="Collapse sidebar"><MoreHorizontal size={19}/></button>
         <button className="icon-btn mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={19}/></button>
       </div>
@@ -181,8 +183,9 @@ export default function App() {
       <button className="side-link" onClick={() => prompt('Help me discover learning materials for my subject.')}><LibraryBig size={17}/><span>Discover learning</span></button>
       <button className="side-link" onClick={() => prompt('Help me prepare for my upcoming exams.')}><GraduationCap size={17}/><span>Exam preparation</span></button>
       <button className="side-link" onClick={() => prompt('Help me plan and organise a school project.')}><NotebookPen size={17}/><span>My projects</span></button>
+      <button className={'side-link' + (activeView === 'analytics' ? ' side-link-selected' : '')} onClick={() => { setActiveView('analytics'); setMobileNav(false); }} aria-current={activeView === 'analytics' ? 'page' : undefined}><BarChart3 size={17}/><span>School analytics</span></button>
       <div className="history-heading"><span>RECENT CHATS</span><button onClick={() => setSearchOpen(true)}><Search size={14}/></button></div>
-      <div className="chat-history">{visibleChats.length ? visibleChats.map(c => <div className={'history-row' + (c.id === activeId ? ' selected' : '')} key={c.id}><button className="history-title" onClick={() => { setActiveId(c.id); setMobileNav(false); }}><MessageSquare size={14}/><span>{c.title}</span></button><button className="delete-chat" onClick={() => removeChat(c.id)} aria-label="Delete conversation"><Trash2 size={13}/></button></div>) : <p className="empty-history">{query ? 'No matching conversations' : 'Your conversations will appear here.'}</p>}</div>
+      <div className="chat-history">{visibleChats.length ? visibleChats.map(c => <div className={'history-row' + (c.id === activeId ? ' selected' : '')} key={c.id}><button className="history-title" onClick={() => { setActiveView('learning'); setActiveId(c.id); setMobileNav(false); }}><MessageSquare size={14}/><span>{c.title}</span></button><button className="delete-chat" onClick={() => removeChat(c.id)} aria-label="Delete conversation"><Trash2 size={13}/></button></div>) : <p className="empty-history">{query ? 'No matching conversations' : 'Your conversations will appear here.'}</p>}</div>
       <div className="sidebar-bottom">
         <div className="plan-card"><span className="plan-icon"><GraduationCap size={18}/></span><span><strong>Free plan</strong><small>Learning starts here</small></span><ChevronDown size={14}/></div>
         <button className="side-link" onClick={() => setSettingsOpen(true)}><Settings2 size={17}/><span>Settings</span></button>
@@ -192,11 +195,11 @@ export default function App() {
     {mobileNav && <button className="nav-scrim" onClick={() => setMobileNav(false)} aria-label="Close navigation"/>}
     <main className="workspace">
       <header className="topbar">
-        <div className="top-left"><button className="icon-btn mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20}/></button><span className="model-dot"/><strong>SomaGPT</strong><span className="model-sub">Learning assistant</span><ChevronDown size={14}/></div>
-        <div className="top-actions"><span className="secure-label"><ShieldCheck size={14}/> Learning space</span><button className="icon-btn" onClick={() => setDark(v => !v)} aria-label="Toggle theme">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><button className="share-btn" onClick={() => setNotice('Conversation sharing will be available with account integration.')}>Share</button></div>
+        <div className="top-left"><button className="icon-btn mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open navigation"><Menu size={20}/></button><span className="model-dot"/><strong>{activeView === 'analytics' ? 'Soma Analytics' : 'SomaGPT'}</strong><span className="model-sub">{activeView === 'analytics' ? 'School management' : 'Learning assistant'}</span><ChevronDown size={14}/></div>
+        <div className="top-actions"><span className="secure-label"><ShieldCheck size={14}/> {activeView === 'analytics' ? 'Sample preview' : 'Learning space'}</span><button className="icon-btn" onClick={() => setDark(v => !v)} aria-label="Toggle theme">{dark ? <Sun size={18}/> : <Moon size={18}/>}</button><button className={activeView === 'analytics' ? 'share-btn analytics-back-btn' : 'share-btn'} onClick={() => activeView === 'analytics' ? setActiveView('learning') : setNotice('Conversation sharing will be available with account integration.')}>{activeView === 'analytics' ? 'Back to learning' : 'Share'}</button></div>
       </header>
-      <section className={'chat-stage' + (active ? ' has-chat' : '')}>
-        {!active ? <div className="welcome">
+      <section className={'chat-stage' + (active ? ' has-chat' : '') + (activeView === 'analytics' ? ' analytics-stage' : '')}>
+        {activeView === 'analytics' ? <AnalyticsWorkspace /> : !active ? <div className="welcome">
           <div className="hero-art"><img className="hero-photo" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=160&q=80" alt="Students learning together" loading="lazy"/><div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="hero-core"><span/><i/><b/></div><i className="sparkle s1">✦</i><i className="sparkle s2">✧</i><i className="sparkle s3">✦</i></div>
           <div className="eyebrow"><Sparkles size={13}/> YOUR AI LEARNING COMPANION</div>
           <h1>Curiosity starts<br/><em>with a question.</em></h1>
@@ -205,6 +208,7 @@ export default function App() {
           <div className="quick-tools"><span>TRY A TOOL</span>{tools.map(({icon:Icon,label,prompt:p}) => <button key={label} onClick={() => prompt(p)}><Icon size={14}/>{label}</button>)}</div>
         </div> : <div className="conversation">{active.messages.map(m => <article className={'message-row ' + m.role} key={m.id}><span className={m.role === 'assistant' ? 'assistant-avatar' : 'user-avatar'}>{m.role === 'assistant' ? 'S' : 'U'}</span><div className="message-content"><div className="message-meta"><strong>{m.role === 'assistant' ? 'SomaGPT' : 'You'}</strong><time>{new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time></div><p>{m.text}</p></div></article>)}<div className="backend-note"><Sparkles size={15}/><div><strong>Your message is saved.</strong><span>{active.storage === 'cloud' ? 'This conversation is saved to your account. AI lesson generation is the next integration.' : user ? 'This is a device-only conversation. Start a new chat to save new messages to your account.' : 'This conversation is saved in this browser. Sign in to sync new conversations across devices.'}</span></div></div></div>}
       </section>
+      {activeView === 'learning' && <>
       <div className="composer-wrap">
         <div className="composer">
           {file && <div className="file-chip"><FileText size={15}/><span>{file.name}</span><small>{(file.size/1048576).toFixed(1)} MB</small><button onClick={() => setFile(null)} aria-label="Remove attachment"><X size={13}/></button></div>}
@@ -214,6 +218,7 @@ export default function App() {
         <p className="disclaimer">SomaGPT can make mistakes. Verify important information with your teacher and official learning materials.</p>
       </div>
       <footer className="workspace-footer"><span>Made for learners across East Africa</span><span><ShieldCheck size={12}/> Your learning space</span></footer>
+      </>}
     </main>
     {isGenerating && <div className="lesson-loader" role="status" aria-live="polite"><div className="loader-mark"><span/><span/><span/></div><strong>Saving your conversation</strong><small>Syncing securely to your account…</small></div>}
     {authOpen && <div className="modal-shade" onClick={() => setAuthOpen(false)}><section className="settings-modal auth-modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><small>SOMAGPT ACCOUNT</small><h2>{authMode === 'signin' ? 'Welcome back' : 'Create your account'}</h2></div><button className="icon-btn" onClick={() => setAuthOpen(false)}><X size={18}/></button></div><p className="auth-intro">Save your learning conversations and access them across your devices.</p><form onSubmit={submitAuth} className="auth-form"><label>Email address<input type="email" required autoComplete="email" value={authEmail} onChange={e => setAuthEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength={8} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} value={authPassword} onChange={e => setAuthPassword(e.target.value)} placeholder="At least 8 characters"/></label><button className="auth-submit" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'signin' ? 'Sign in' : 'Create account'}</button></form><button className="auth-switch" onClick={() => setAuthMode(mode => mode === 'signin' ? 'signup' : 'signin')}>{authMode === 'signin' ? 'New to SomaGPT? Create an account' : 'Already have an account? Sign in'}</button><p className="auth-footnote">Email confirmation may be required by account settings.</p></section></div>}
