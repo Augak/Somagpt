@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 112" role="img" aria-labelledby="title desc">
+  <title id="title">Soma Analytics</title>
+  <desc id="desc">An open book with a rising chart, beside the Soma Analytics wordmark.</desc>
+  <svg x="0" y="0" width="112" height="112" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="112" fill="#164b3d"/>
+    <path d="M96 168c49-14 109-8 160 23v168c-51-31-111-37-160-21V168Zm320 0c-49-14-109-8-160 23v168c51-31 111-37 160-21V168Z" fill="none" stroke="#f5e8bd" stroke-linecap="round" stroke-linejoin="round" stroke-width="20"/>
+    <path d="M256 191v168M132 222c31-7 61-3 91 10" fill="none" stroke="#f5e8bd" stroke-linecap="round" stroke-width="13"/>
+    <path d="M300 307v-25m42 25v-52m42 52v-78" fill="none" stroke="#cbdc9a" stroke-linecap="round" stroke-width="15"/>
+  </svg>
+  <text x="132" y="59" fill="#164b3d" font-family="DM Sans, Arial, sans-serif" font-size="43" font-weight="700" letter-spacing="-2">Soma</text>
+  <text x="135" y="84" fill="#64766c" font-family="DM Sans, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3">SCHOOL ANALYTICS</text>
+</svg>
